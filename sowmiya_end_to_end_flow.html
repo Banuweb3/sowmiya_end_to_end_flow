@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sowmiya ERP — Step-by-Step Flow (Vendor → Test → Mix → Production → Buyer)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --line: #e2e8f0;
+
+      /* Distinct soft color per step */
+      --s1: #2563eb; --s1-bg: #eff6ff; --s1-bd: #bfdbfe; /* Step 1: Vendor (Blue) */
+      --s2: #0d9488; --s2-bg: #f0fdfa; --s2-bd: #99f6e4; /* Step 2: Lab Test (Teal) */
+      --s3: #7c3aed; --s3-bg: #f5f3ff; --s3-bd: #ddd6fe; /* Step 3: 104-Bale Mix (Purple) */
+      --s4: #d97706; --s4-bg: #fffbeb; --s4-bd: #fde68a; /* Step 4: Production & Power (Amber) */
+      --s5: #059669; --s5-bg: #ecfdf5; --s5-bd: #a7f3d0; /* Step 5: Buyer & Profit (Emerald) */
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+
+    /* Clean Light Header */
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+      padding: 28px 24px 22px;
+    }
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--s2);
+    }
+    h1 {
+      margin: 6px 0 8px;
+      font-size: clamp(22px, 3vw, 30px);
+      color: #0f172a;
+    }
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 760px;
+    }
+
+    /* 5-Step Progress Navigation */
+    .stepper-wrap {
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: 14px 24px;
+    }
+    .stepper {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(150px, 1fr));
+      gap: 12px;
+      overflow-x: auto;
+    }
+    .step-tab {
+      border: 2px solid var(--line);
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .step-tab:hover { transform: translateY(-1px); }
+    .step-tab small {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .step-tab strong {
+      display: block;
+      font-size: 14px;
+      margin-top: 2px;
+      color: var(--ink);
+    }
+
+    .step-tab[data-step="1"].active { border-color: var(--s1); background: var(--s1-bg); }
+    .step-tab[data-step="1"].active small { color: var(--s1); }
+
+    .step-tab[data-step="2"].active { border-color: var(--s2); background: var(--s2-bg); }
+    .step-tab[data-step="2"].active small { color: var(--s2); }
+
+    .step-tab[data-step="3"].active { border-color: var(--s3); background: var(--s3-bg); }
+    .step-tab[data-step="3"].active small { color: var(--s3); }
+
+    .step-tab[data-step="4"].active { border-color: var(--s4); background: var(--s4-bg); }
+    .step-tab[data-step="4"].active small { color: var(--s4); }
+
+    .step-tab[data-step="5"].active { border-color: var(--s5); background: var(--s5-bg); }
+    .step-tab[data-step="5"].active small { color: var(--s5); }
+
+    /* Spacious Main Container */
+    main {
+      max-width: 1040px;
+      margin: 32px auto 60px;
+      padding: 0 24px;
+    }
+
+    .stage-panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 36px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+    }
+    .stage-panel.active { display: block; }
+
+    .stage-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .b1 { background: var(--s1-bg); color: var(--s1); border: 1px solid var(--s1-bd); }
+    .b2 { background: var(--s2-bg); color: var(--s2); border: 1px solid var(--s2-bd); }
+    .b3 { background: var(--s3-bg); color: var(--s3); border: 1px solid var(--s3-bd); }
+    .b4 { background: var(--s4-bg); color: var(--s4); border: 1px solid var(--s4-bd); }
+    .b5 { background: var(--s5-bg); color: var(--s5); border: 1px solid var(--s5-bd); }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 24px;
+      color: #0f172a;
+    }
+    .intro {
+      margin: 0 0 28px;
+      font-size: 15.5px;
+      color: var(--muted);
+      max-width: 820px;
+    }
+
+    .block {
+      margin-bottom: 32px;
+    }
+    .block h3 {
+      margin: 0 0 12px;
+      font-size: 17px;
+      color: #0f172a;
+    }
+
+    .cards-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+    }
+
+    .info-card {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px 22px;
+    }
+    .info-card h4 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      color: #0f172a;
+    }
+    .info-card p, .info-card ul {
+      margin: 0;
+      font-size: 14px;
+      color: #334155;
+    }
+    .info-card ul { padding-left: 18px; }
+    .info-card li { margin-bottom: 6px; }
+
+    .callout {
+      border-radius: 14px;
+      padding: 18px 22px;
+      font-size: 14.5px;
+      margin-bottom: 28px;
+    }
+    .c1 { background: var(--s1-bg); border: 1px solid var(--s1-bd); }
+    .c2 { background: var(--s2-bg); border: 1px solid var(--s2-bd); }
+    .c3 { background: var(--s3-bg); border: 1px solid var(--s3-bd); }
+    .c4 { background: var(--s4-bg); border: 1px solid var(--s4-bd); }
+    .c5 { background: var(--s5-bg); border: 1px solid var(--s5-bd); }
+
+    /* Clean Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+
+    /* Controls */
+    .filter-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .pill-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .pill-btn.active {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+    .search-box {
+      padding: 8px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-size: 13.5px;
+      min-width: 220px;
+    }
+
+    /* Power bars */
+    .bar-item { margin-bottom: 14px; }
+    .bar-top { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 600; margin-bottom: 5px; }
+    .track { height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .fill { height: 100%; background: var(--s2); border-radius: 999px; }
+    .fill.peak { background: #dc2626; }
+
+    /* Machine Step Selector in Stage 4 */
+    .machine-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .m-box {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      background: #fff;
+    }
+    .m-box.active-run {
+      border: 2px solid var(--s5);
+      background: var(--s5-bg);
+    }
+    .m-box.peak-box {
+      border: 2px solid #f59e0b;
+      background: #fffdf5;
+    }
+    .m-box h4 { margin: 0 0 8px; font-size: 14.5px; color: #0f172a; }
+    .m-box p { margin: 4px 0; font-size: 13px; color: #334155; }
+
+    /* Bottom Step Footer */
+    .step-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 32px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+    }
+    .nav-btn {
+      padding: 11px 20px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #0f172a;
+    }
+    .nav-btn.primary {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+    .nav-btn:disabled { opacity: 0.4; cursor: default; }
+
+    code {
+      background: #e2e8f0;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 12.5px;
+    }
+
+    /* Visual Travel Diagram (Step 5) */
+    .travel-map {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .t-node {
+      border-radius: 12px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      position: relative;
+    }
+    .t-node small {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .t-node strong {
+      display: block;
+      font-size: 14px;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+    .t-node span {
+      display: block;
+      font-size: 12.5px;
+      color: #475569;
+    }
+    .t1 { background: var(--s1-bg); border-color: var(--s1-bd); } .t1 small { color: var(--s1); }
+    .t2 { background: var(--s2-bg); border-color: var(--s2-bd); } .t2 small { color: var(--s2); }
+    .t3 { background: var(--s3-bg); border-color: var(--s3-bd); } .t3 small { color: var(--s3); }
+    .t4 { background: var(--s4-bg); border-color: var(--s4-bd); } .t4 small { color: var(--s4); }
+    .t5 { background: var(--s5-bg); border-color: var(--s5-bd); } .t5 small { color: var(--s5); }
+    .t-peak { background: #fef2f2; border: 2px solid #fca5a5; } .t-peak small { color: #b91c1c; }
+
+    /* Interactive Batch Tracker Styles */
+    .mix-editor {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .mix-field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .mix-field input, .mix-field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 13.5px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .tracker-head {
+      background: var(--s4-bg);
+      border: 1px solid var(--s4-bd);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .tracker-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-complete {
+      background: var(--s5);
+      color: #fff;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-complete:disabled { opacity: 0.45; cursor: default; }
+    .btn-reset {
+      background: #fff;
+      color: #0f172a;
+      border: 1px solid var(--line);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .stage-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .sp-done { background: var(--s5-bg); color: var(--s5); border: 1px solid var(--s5-bd); }
+    .sp-run { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .sp-wait { background: #f1f5f9; color: #64748b; border: 1px solid var(--line); }
+
+    /* Mobile Sticky Bottom Bar (hidden on desktop) */
+    .mobile-bottom-bar { display: none; }
+
+    /* Mobile Responsive Rules */
+    @media (max-width: 768px) {
+      header { padding: 18px 14px 14px; }
+      .stepper-wrap { padding: 10px 12px; position: static; }
+      .stepper {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .step-tab { padding: 9px 10px; min-width: 0; }
+      .step-tab[data-step="5"] { grid-column: 1 / -1; }
+      .step-tab strong { font-size: 13px; }
+      main { margin: 14px auto 84px; padding: 0 10px; }
+      .stage-panel { padding: 18px 14px; border-radius: 14px; }
+      h2 { font-size: 19px; line-height: 1.3; }
+      .intro { font-size: 14px; margin-bottom: 18px; }
+      .cards-2, .cards-3, .machine-row, .travel-map { grid-template-columns: 1fr; gap: 12px; }
+      .info-card, .m-box, .t-node, .callout { min-width: 0; padding: 14px; }
+      .filter-row { gap: 8px; }
+      .pill-btn { padding: 7px 11px; font-size: 12px; }
+      .search-box { width: 100%; min-width: 0; }
+      .step-footer { flex-direction: column-reverse; gap: 10px; align-items: stretch; }
+      .nav-btn { width: 100%; text-align: center; }
+
+      /* Convert wide tables into stacked mobile cards */
+      .table-wrap { border: none; background: transparent; overflow: visible; }
+      table, thead, tbody, tr, th, td { display: block; width: 100%; }
+      thead { display: none; }
+      tbody tr {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+      }
+      tbody tr:hover td { background: transparent; }
+      tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 6px 0;
+        border-bottom: 1px dashed var(--line);
+        font-size: 13px;
+        text-align: right;
+      }
+      tbody td:last-child { border-bottom: none; }
+      tbody td::before {
+        content: attr(data-label);
+        font-weight: 700;
+        font-size: 11.5px;
+        text-transform: uppercase;
+        color: var(--muted);
+        text-align: left;
+        flex: 0 0 40%;
+      }
+
+      /* Sticky Bottom Thumb Bar on Mobile */
+      .mobile-bottom-bar {
+        display: flex;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 50;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(8px);
+        border-top: 1px solid var(--line);
+        padding: 10px 12px;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .mobile-bottom-bar button {
+        flex: 1;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: #fff;
+        font-weight: 700;
+        font-size: 13px;
+        color: #0f172a;
+      }
+      .mobile-bottom-bar button.next {
+        background: #0f172a;
+        color: #fff;
+        border-color: #0f172a;
+      }
+      .mobile-bottom-bar button:disabled { opacity: 0.4; }
+      .mobile-bottom-bar span {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow">Sowmiya Spinners · Clear Step-by-Step ERP Guide</div>
+      <h1>How Cotton Moves From Vendor Contract to Yarn Buyer</h1>
+      <p class="sub">
+        Follow one clean step at a time. Click any step below (or use <strong>Next Step</strong> at the bottom) so nothing is crowded.
+      </p>
+    </div>
+  </header>
+
+  <div class="stepper-wrap">
+    <nav class="stepper" aria-label="5-step business flow">
+      <button class="step-tab active" data-step="1" onclick="goStep(1)">
+        <small>Step 1</small>
+        <strong>Vendor &amp; Contract</strong>
+      </button>
+      <button class="step-tab" data-step="2" onclick="goStep(2)">
+        <small>Step 2</small>
+        <strong>Cotton Lab Test</strong>
+      </button>
+      <button class="step-tab" data-step="3" onclick="goStep(3)">
+        <small>Step 3</small>
+        <strong>104-Bale Mixing</strong>
+      </button>
+      <button class="step-tab" data-step="4" onclick="goStep(4)">
+        <small>Step 4</small>
+        <strong>Production &amp; PLC Power</strong>
+      </button>
+      <button class="step-tab" data-step="5" onclick="goStep(5)">
+        <small>Step 5</small>
+        <strong>Buyer &amp; Profit Loop</strong>
+      </button>
+    </nav>
+  </div>
+
+  <main>
+    <!-- ==================== STEP 1: VENDOR & CONTRACT ==================== -->
+    <section class="stage-panel active" id="step-1">
+      <span class="stage-badge b1">Step 1 of 5 · Purchase Office &amp; Stores</span>
+      <h2>Vendor &amp; Purchase Contract (Before Cotton Arrives)</h2>
+      <p class="intro">
+        Everything starts when the Purchase Office confirms cotton with a <strong>Broker</strong> and a <strong>Ginner</strong>.
+        Your ERP records the agreed quality contract first, so later lab tests know what standard to check against.
+      </p>
+
+      <div class="cards-3 block">
+        <div class="info-card">
+          <h4>① Vendor Master (Who Supplies)</h4>
+          <p>Store one clean <code>vendor_id</code> for each Ginner and Broker. Merge spelling duplicates like <em>Tirupati</em> + <em>Tirupati Ginning &amp; Agro</em> so history stays in one place.</p>
+        </div>
+        <div class="info-card">
+          <h4>② Contract Terms (What Was Agreed)</h4>
+          <p>Save agreed length (default <code>30.8–31.5 mm</code>, or custom e.g. <code>30.0–30.5 mm</code>), test basis (<code>2.5% span</code>), rate/candy, and moisture limit.</p>
+        </div>
+        <div class="info-card">
+          <h4>③ Split Delivery Across Units</h4>
+          <p>One delivery can go to both <strong>Spinners</strong> and <strong>Textiles</strong>. Give it one <code>shared_supply_id</code> + separate unit receipts so lab tests aren't counted twice.</p>
+        </div>
+      </div>
+
+      <div class="callout c1">
+        <strong>Why this matters:</strong> In Sowmiya's 76-lot snapshot, <strong>Lot 118 (Om Shankar)</strong> had a <code>30.0–30.5 mm</code> contract and passed—while a <code>30.8 mm</code> default rule would have caused a false complaint. Storing the exact contract per lot prevents mistakes!
+      </div>
+
+      <div class="block">
+        <h3>Observed Vendors in Sowmiya v44 (4 Brokers · Ginners · 76 Lots)</h3>
+        <div class="filter-row">
+          <button class="pill-btn active" onclick="setBroker('ALL', this)">All Brokers (76)</button>
+          <button class="pill-btn" onclick="setBroker('BALDEV', this)">BALDEV (65)</button>
+          <button class="pill-btn" onclick="setBroker('BHARATH', this)">BHARATH (5)</button>
+          <button class="pill-btn" onclick="setBroker('KUNAL', this)">KUNAL (5)</button>
+          <button class="pill-btn" onclick="setBroker('RAJMOHAN', this)">RAJMOHAN (1)</button>
+          <button id="alias-toggle" class="pill-btn active" onclick="toggleMergeAliases()">Merge Duplicate Names: ON</button>
+          <input id="ginner-search" class="search-box" type="search" placeholder="Search ginner..." oninput="renderVendorRows()">
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ginner Name</th>
+                <th>Broker</th>
+                <th>Lots</th>
+                <th>Avg Length</th>
+                <th>Avg Mic</th>
+                <th>Avg SFC(w)</th>
+                <th>Repeat Buy</th>
+                <th>Quality Summary</th>
+              </tr>
+            </thead>
+            <tbody id="vendor-rows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="step-footer">
+        <button class="nav-btn" disabled>← Previous</button>
+        <button class="nav-btn primary" onclick="goStep(2)">Next: Step 2 · Cotton Lab Test →</button>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 2: LAB TESTING ==================== -->
+    <section class="stage-panel" id="step-2">
+      <span class="stage-badge b2">Step 2 of 5 · Cotton Lab &amp; Clerk Upload</span>
+      <h2>Cotton Arrives at Warehouse → Gate Timestamp, Lab Test &amp; Score</h2>
+      <p class="intro">
+        When cotton arrives at our warehouse gate, the ERP stores the exact <strong>Warehouse Inward Date &amp; Time</strong> (`warehouse_inward_at`), Godown Bay, and Mill Lot number, then runs <strong>HVI</strong>, <strong>AFIS</strong>, and <strong>20-Bale Mill Moisture</strong>.
+      </p>
+
+      <div class="block">
+        <h3>Warehouse Inward Gate Entry (Stored Date &amp; Time)</h3>
+        <div class="mix-editor">
+          <div class="mix-field"><label>Mill Lot #</label><input id="wh-lot" type="text" value="Lot 107" oninput="syncMixToTracker()"></div>
+          <div class="mix-field"><label>Warehouse Arrival Date &amp; Time</label><input id="wh-dt" type="datetime-local" value="2026-11-11T09:35" oninput="syncMixToTracker()"></div>
+          <div class="mix-field"><label>Unit &amp; Godown Bay</label><input id="wh-bay" type="text" value="Spinners · Bay B-04" oninput="syncMixToTracker()"></div>
+          <div class="mix-field"><label>Bales / Vehicle No.</label><input id="wh-veh" type="text" value="150 Bales · TN-38-AB-4421" oninput="syncMixToTracker()"></div>
+        </div>
+      </div>
+
+      <div class="cards-2 block">
+        <div class="info-card">
+          <h4>How Lab Reports Enter the System</h4>
+          <ul>
+            <li>Clerk uploads HVI/AFIS PDFs or scans (up to <code>10 MB</code>) and pastes <strong>20 moisture readings</strong> from Excel.</li>
+            <li>System reads text PDFs automatically first, using AI (`gpt-4.1`) only when a scan needs OCR.</li>
+            <li>Duplicate uploads are blocked using the file's SHA-256 hash + lab accession ID.</li>
+            <li>If handwritten and printed numbers disagree (e.g., <code>58 → 88</code>), it flags in <strong>Register check</strong> for Admin review.</li>
+          </ul>
+        </div>
+        <div class="info-card">
+          <h4>The 100-Point Purchase Score (v44)</h4>
+          <ul>
+            <li><strong>Length (2.5% span):</strong> <code>40 points</code> (highest priority)</li>
+            <li><strong>Strength (g/tex):</strong> <code>20 points</code></li>
+            <li><strong>Short Fibre SFC(w):</strong> <code>20 points</code></li>
+            <li><strong>Uniformity Ratio (UR):</strong> <code>10 points</code></li>
+            <li><strong>Micronaire:</strong> <code>6 points</code> · <strong>Maturity Ratio:</strong> <code>4 points</code></li>
+            <li><em>Example: Lot 85 (Shreeji) scored <strong>81.5 / 100</strong>.</em></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout c2">
+        <strong>Real Example — Why Averages Hide Problems (Lot 107 · Rajdip):</strong><br>
+        5 bales were tested: <code>31.98 mm</code>, <code>31.50 mm</code>, <code>31.23 mm</code>, <code>31.04 mm</code>, and <strong><code>30.44 mm</code></strong> (with <code>9.8% SFC</code>).
+        The average looked fine at <strong>31.24 mm</strong>, so a simple average would have approved it—but the system flags <strong>"One short bale"</strong> so the buyer knows!
+      </div>
+
+      <div class="block">
+        <h3>Live Solution: Short-Bale Outlier Alert Checker</h3>
+        <div class="mix-editor">
+          <div class="mix-field"><label>Agreed Min (mm)</label><input id="sb-min" type="number" step="0.05" value="30.80" oninput="checkShortBale()"></div>
+          <div class="mix-field" style="grid-column:span 2;"><label>Individual Bale Lengths (comma-separated mm)</label><input id="sb-draws" type="text" value="31.98, 31.50, 31.23, 31.04, 30.44" oninput="checkShortBale()"></div>
+        </div>
+        <div id="sb-result" class="callout c2" style="margin-bottom:0;"></div>
+      </div>
+
+      <div class="step-footer">
+        <button class="nav-btn" onclick="goStep(1)">← Back: Vendor &amp; Contract</button>
+        <button class="nav-btn primary" onclick="goStep(3)">Next: Step 3 · 104-Bale Mixing →</button>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3: 104-BALE MIXING ==================== -->
+    <section class="stage-panel" id="step-3">
+      <span class="stage-badge b3">Step 3 of 5 · Mixing Plan &amp; Stock Control</span>
+      <h2>Choosing Which Lots Go Into Today's 104-Bale Mix</h2>
+      <p class="intro">
+        Only tested cotton with verified godown opening stock can enter production. Every day the mill plans a steady <strong>104-bale batch</strong>
+        so yarn quality stays consistent from day to day.
+      </p>
+
+      <div class="cards-3 block">
+        <div class="info-card">
+          <h4>1. Quality Gate &amp; Stock Rule</h4>
+          <p>Lot must have HVI + AFIS results. Unknown opening stock cannot be used (<code>unknown</code> is kept separate from <code>0</code>).</p>
+        </div>
+        <div class="info-card">
+          <h4>2. Three Stock Buckets</h4>
+          <ul>
+            <li><strong>Small Issue (≤ 2 bales/day):</strong> High/low mic (<code>&lt;3.8</code> or <code>&gt;4.5</code>) or high IFC/SFC.</li>
+            <li><strong>Season Reserve:</strong> Top cotton (<code>≥31.3 mm</code>, strong) saved &amp; paced over 120 days.</li>
+            <li><strong>Regular:</strong> Standard daily mixing supply.</li>
+          </ul>
+        </div>
+        <div class="info-card">
+          <h4>3. Blend &amp; Twist Check</h4>
+          <p>Keeps mix micronaire width ≤ <code>0.60</code> and length range ≤ <code>1.50 mm</code>, then checks estimated <strong>CSP</strong> for the selected Twist Multiplier (<code>TM 3.58–3.75</code>).</p>
+        </div>
+      </div>
+
+      <div class="callout c3">
+        <strong>Giving the Mix a Live Batch ID:</strong> When the supervisor confirms the 104 bales and loads them into the Blowroom, the ERP creates one <strong>Batch ID</strong> (e.g., <code>MIX-16DEC-01</code>). From this moment, every machine tracks that Batch ID!
+      </div>
+
+      <div class="block">
+        <h3>4. Result Right After 104-Bale Mixing: Enter Any Batch Name &amp; Blended Cotton Quality</h3>
+        <p style="margin:0 0 12px;font-size:13.5px;color:var(--muted);">Pick a sample mix or type your own Batch/Lot Name and mixed cotton quality before sending it into Machine 1 (Blowroom):</p>
+        <div class="filter-row">
+          <button class="pill-btn active" onclick="loadMixPreset('MIX-16DEC-01', 31.24, 23.6, 4.17, 8.7, 8.6, 'Ne 60s Compact · TM 3.69', this)">Preset: MIX-16DEC-01 (Lot 107 Blend)</button>
+          <button class="pill-btn" onclick="loadMixPreset('MIX-15DEC-02', 31.67, 23.9, 4.36, 7.6, 8.4, 'Ne 68s Compact · TM 3.58', this)">Preset: MIX-15DEC-02 (Lot 85 Blend)</button>
+        </div>
+        <div class="mix-editor">
+          <div class="mix-field"><label>Batch / Mix Name</label><input id="mix-name" type="text" value="MIX-16DEC-01" oninput="syncMixToTracker()"></div>
+          <div class="mix-field"><label>Mix 2.5% Span (mm)</label><input id="mix-span" type="number" step="0.01" value="31.24" oninput="syncMixToTracker()"></div>
+          <div class="mix-field"><label>Mix Strength (g/tex)</label><input id="mix-str" type="number" step="0.1" value="23.6" oninput="syncMixToTracker()"></div>
+          <div class="mix-field"><label>Mix Micronaire</label><input id="mix-mic" type="number" step="0.01" value="4.17" oninput="syncMixToTracker()"></div>
+          <div class="mix-field"><label>Mix SFC(w) (%)</label><input id="mix-sfc" type="number" step="0.1" value="8.7" oninput="syncMixToTracker()"></div>
+          <div class="mix-field"><label>Mix Moisture (%)</label><input id="mix-moist" type="number" step="0.1" value="8.6" oninput="syncMixToTracker()"></div>
+          <div class="mix-field"><label>Target Yarn &amp; TM</label><input id="mix-target" type="text" value="Ne 60s Compact · TM 3.69" oninput="syncMixToTracker()"></div>
+        </div>
+        <div id="mix-gate-out" class="callout c3" style="margin-bottom:14px;"></div>
+        <button class="btn-complete" onclick="startBatchInProduction()">Send Batch Into Process 1 (Blowroom) →</button>
+      </div>
+
+      <div class="step-footer">
+        <button class="nav-btn" onclick="goStep(2)">← Back: Cotton Lab Test</button>
+        <button class="nav-btn primary" onclick="goStep(4)">Next: Step 4 · Production &amp; PLC Power →</button>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 4: PRODUCTION, WORKER, PLC & POWER ==================== -->
+    <section class="stage-panel" id="step-4">
+      <span class="stage-badge b4">Step 4 of 5 · Mill Floor, Workers, Machines &amp; Electricity</span>
+      <h2>Inside the Production Unit: Running Lot, Time, Workers, Power &amp; PLC</h2>
+      <p class="intro">
+        Here is how you track <strong>which lot is running right now</strong>, <strong>which worker is running it</strong>,
+        <strong>what quantity &amp; quality comes out</strong>, <strong>where the most electricity (`kWh`) is spent</strong>, and <strong>how Machine PLCs connect</strong>.
+      </p>
+
+      <div class="block">
+        <h3>0. Live Shop-Floor Board: Which Machine, Which Batch, Which Employee, Cotton Waste &amp; Quality</h3>
+        <div class="cards-3" id="waste-totals" style="margin-bottom:14px;"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Machine &amp; Status</th>
+                <th>Running Batch</th>
+                <th>Employee Running It</th>
+                <th>Cotton Waste (How &amp; Qty)</th>
+                <th>Waste Quality &amp; Output Quality</th>
+              </tr>
+            </thead>
+            <tbody id="live-floor-board"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>A. How You Identify "Which Lot Is Running Now" &amp; Worker Time</h3>
+        <div class="cards-3">
+          <div class="info-card">
+            <h4>① Batch Scan + Can/Bobbin Tag</h4>
+            <p>104 bales are scanned at Blowroom → <code>MIX-16DEC-01</code> starts at <code>06:15</code>. Card cans &amp; Simplex bobbins carry that tag so Comber &amp; Ring Frame know which batch is inside.</p>
+          </div>
+          <div class="info-card">
+            <h4>② Shift Worker Badge (A / B / C)</h4>
+            <p>Operator taps their ID badge at shift start (<code>480 min</code> shift). ERP records <strong>Worker Name + Machine + Batch ID</strong>.</p>
+          </div>
+          <div class="info-card">
+            <h4>③ PLC Run vs Idle Clock</h4>
+            <p>PLC sends <code>Run = 1</code> (counts worker/machine run min) or <code>Run = 0</code> (logs idle reason: <em>Doffing, End Breaks, Changeover, Maintenance</em>).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>B. Live Process Tracker: Complete Process 1 → Move Batch Automatically to Process 2 → 8</h3>
+        <div class="tracker-head">
+          <div>
+            <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--s4);">Active Mix Batch &amp; Cotton Quality Inside</div>
+            <strong id="trk-title" style="font-size:16px;color:#0f172a;">MIX-16DEC-01</strong>
+            <div id="trk-quality" style="font-size:13px;color:#334155;margin-top:2px;"></div>
+            <div id="trk-now" style="font-size:13.5px;font-weight:700;color:#166534;margin-top:4px;"></div>
+          </div>
+          <div class="tracker-actions">
+            <button id="btn-next-proc" class="btn-complete" onclick="completeCurrentStage()">✓ Complete Process 1 &amp; Move to Process 2 →</button>
+            <button class="btn-reset" onclick="resetTracker()">↺ Reset to Process 1</button>
+          </div>
+        </div>
+        <div class="machine-row" id="live-machine-grid"></div>
+      </div>
+
+      <div class="block">
+        <h3>B2. Enter Machine Log: Currently Doing, Batch Function, Worker, Idle Reason, Hourly Energy &amp; Total 1-Day Result</h3>
+        <p style="margin:0 0 12px;font-size:13.5px;color:var(--muted);">Enter or update what a machine is doing right now, who is running it, if idle why, and its hourly electricity (`kWh/hr`). The <strong>Total 1-Day Result</strong> below updates automatically.</p>
+
+        <div class="mix-editor">
+          <div class="mix-field"><label>Machine</label>
+            <select id="log-machine" onchange="prefillMachineDefaults()">
+              <option value="Ring Frame #04–08">Ring Frame #04–08</option>
+              <option value="Blowroom #1">Blowroom #1</option>
+              <option value="Carding #01–06">Carding #01–06</option>
+              <option value="Breaker Draw Frame">Breaker Draw Frame</option>
+              <option value="Lap &amp; Comber #01–04">Lap &amp; Comber #01–04</option>
+              <option value="Finisher Draw Frame">Finisher Draw Frame</option>
+              <option value="Simplex #01–02">Simplex #01–02</option>
+              <option value="Autoconer #02">Autoconer #02</option>
+            </select>
+          </div>
+          <div class="mix-field"><label>Currently Doing</label>
+            <select id="log-status" onchange="toggleIdlePrompt()">
+              <option value="Running">● Running</option>
+              <option value="Idle">⏸ Idle / Stopped</option>
+            </select>
+          </div>
+          <div class="mix-field"><label>Batch &amp; Function</label><input id="log-func" type="text" value="MIX-16DEC-01 · Spinning Ne 60s (TM 3.69)"></div>
+          <div class="mix-field"><label>Who Is Doing (Worker &amp; Shift)</label><input id="log-worker" type="text" value="Priya (Shift C)"></div>
+          <div class="mix-field"><label>If Idle, Why? (Reason)</label>
+            <select id="log-idle-reason">
+              <option value="None (Full Run)">None (Full Run)</option>
+              <option value="DOFFING">Doffing</option>
+              <option value="LOT_CHANGEOVER">Lot / Batch Changeover</option>
+              <option value="HIGH_END_BREAKS">High End Breaks</option>
+              <option value="ROLLER_LAPPING">Roller Lapping</option>
+              <option value="PREVENTIVE_MAINT">Preventive Maintenance</option>
+              <option value="NO_OPERATOR">No Operator</option>
+              <option value="POWER_TRIP">Power Trip</option>
+            </select>
+          </div>
+          <div class="mix-field"><label>Idle Time (Min)</label><input id="log-idle-min" type="number" min="0" max="480" value="25"></div>
+          <div class="mix-field"><label>Run Hours (Shift)</label><input id="log-run-hrs" type="number" step="0.1" min="0" max="24" value="7.6"></div>
+          <div class="mix-field"><label>Hourly Energy (kWh / hr)</label><input id="log-kwh-hr" type="number" step="1" min="0" value="1118"></div>
+          <div class="mix-field"><label>Output Qty (kg)</label><input id="log-qty" type="number" step="1" min="0" value="4280"></div>
+          <div class="mix-field"><label>Cotton Waste (kg &amp; Type)</label><input id="log-waste" type="text" value="155 kg · Pneumafil + Hard (3.5%)"></div>
+          <div class="mix-field"><label>Output Quality</label><input id="log-qual" type="text" value="Ne 60s · CSP 2910 · 14 breaks"></div>
+        </div>
+
+        <div class="tracker-actions" style="margin-bottom:16px;">
+          <button class="btn-complete" onclick="addMachineLog()">+ Add to Today's 1-Day Log</button>
+          <button class="btn-reset" onclick="exportDayLogCsv()">⬇ Export 1-Day Log (CSV)</button>
+          <button class="btn-reset" onclick="resetMachineLogs()">↺ Reset Sample 1-Day Log</button>
+        </div>
+
+        <div id="factory-alerts" style="margin-bottom:14px;"></div>
+        <div class="cards-3" id="day-totals" style="margin-bottom:16px;"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Machine &amp; Status</th>
+                <th>Batch Function</th>
+                <th>Worker (Shift)</th>
+                <th>Idle &amp; Reason</th>
+                <th>Hourly Energy</th>
+                <th>Shift / Entry Total</th>
+                <th>Waste &amp; Quality</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="machine-log-rows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>B3. Employee Roster: Department, Role, Machine Assigned, Full-Time / Training &amp; Shift Time</h3>
+        <p style="margin:0 0 12px;font-size:13.5px;color:var(--muted);">Manage who handles each machine across shifts, whether they are <strong>Full-Time</strong> or in <strong>Training</strong>, and their exact shift hours. Tap <strong>Assign</strong> to pre-fill Section B2 above.</p>
+
+        <div class="mix-editor">
+          <div class="mix-field"><label>Employee Name / ID</label><input id="emp-name" type="text" placeholder="e.g. EMP-111 · Aravind" value="EMP-111 · Aravind"></div>
+          <div class="mix-field"><label>Department</label>
+            <select id="emp-dept">
+              <option value="Ring Frame Compact">Ring Frame Compact</option>
+              <option value="Blowroom &amp; Carding">Blowroom &amp; Carding</option>
+              <option value="Draw Frame &amp; Comber">Draw Frame &amp; Comber</option>
+              <option value="Simplex">Simplex</option>
+              <option value="Autoconer &amp; Winding">Autoconer &amp; Winding</option>
+              <option value="Cotton Lab / QA">Cotton Lab / QA</option>
+              <option value="Maintenance / Electrical">Maintenance / Electrical</option>
+            </select>
+          </div>
+          <div class="mix-field"><label>Role</label>
+            <select id="emp-role">
+              <option value="Machine Operator">Machine Operator</option>
+              <option value="Senior Operator">Senior Operator</option>
+              <option value="Shift Supervisor">Shift Supervisor</option>
+              <option value="Trainee / Apprentice">Trainee / Apprentice</option>
+              <option value="Helper / Doffer">Helper / Doffer</option>
+              <option value="Maintenance Technician">Maintenance Technician</option>
+            </select>
+          </div>
+          <div class="mix-field"><label>Full-Time / Training</label>
+            <select id="emp-type">
+              <option value="Full-Time">Full-Time</option>
+              <option value="Training">Training</option>
+            </select>
+          </div>
+          <div class="mix-field"><label>Handles Machine</label>
+            <select id="emp-machine">
+              <option value="Ring Frame #04–08">Ring Frame #04–08</option>
+              <option value="Blowroom #1">Blowroom #1</option>
+              <option value="Carding #01–06">Carding #01–06</option>
+              <option value="Breaker Draw Frame">Breaker Draw Frame</option>
+              <option value="Lap &amp; Comber #01–04">Lap &amp; Comber #01–04</option>
+              <option value="Finisher Draw Frame">Finisher Draw Frame</option>
+              <option value="Simplex #01–02">Simplex #01–02</option>
+              <option value="Autoconer #02">Autoconer #02</option>
+            </select>
+          </div>
+          <div class="mix-field"><label>Shift &amp; Time</label>
+            <select id="emp-shift">
+              <option value="Shift A · 06:00–14:00">Shift A · 06:00–14:00</option>
+              <option value="Shift B · 14:00–22:00">Shift B · 14:00–22:00</option>
+              <option value="Shift C · 22:00–06:00">Shift C · 22:00–06:00</option>
+              <option value="General · 09:00–18:00">General · 09:00–18:00</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="tracker-actions" style="margin-bottom:14px;">
+          <button class="btn-complete" onclick="addEmployee()">+ Add Employee</button>
+          <button class="btn-reset" onclick="resetEmployees()">↺ Reset Sample Roster</button>
+        </div>
+
+        <div class="filter-row">
+          <button class="pill-btn active" onclick="setEmpFilter('ALL', this)">All Staff</button>
+          <button class="pill-btn" onclick="setEmpFilter('Shift A', this)">Shift A</button>
+          <button class="pill-btn" onclick="setEmpFilter('Shift B', this)">Shift B</button>
+          <button class="pill-btn" onclick="setEmpFilter('Shift C', this)">Shift C</button>
+          <button class="pill-btn" onclick="setEmpFilter('Full-Time', this)">Full-Time</button>
+          <button class="pill-btn" onclick="setEmpFilter('Training', this)">Training</button>
+          <span id="emp-summary" style="font-size:13px;font-weight:700;color:var(--s4);margin-left:auto;"></span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Department &amp; Role</th>
+                <th>Status</th>
+                <th>Handles Machine</th>
+                <th>Shift &amp; Time</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="emp-rows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="cards-2 block">
+        <div class="info-card">
+          <h4>C. Where the Most Electricity (`kWh`) Is Spent</h4>
+          <div class="bar-item">
+            <div class="bar-top"><span>Ring Frame + Compact Suction</span><span>56%</span></div>
+            <div class="track"><div class="fill peak" style="width:56%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-top"><span>Carding + Comber</span><span>17%</span></div>
+            <div class="track"><div class="fill" style="width:17%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-top"><span>Blowroom + Simplex + Autoconer</span><span>21%</span></div>
+            <div class="track"><div class="fill" style="width:21%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-top"><span>Draw Frames (Breaker + Finisher)</span><span>6%</span></div>
+            <div class="track"><div class="fill" style="width:6%"></div></div>
+          </div>
+          <p style="margin-top:8px;color:var(--muted);">ERP tracks <code>kWh ÷ Saleable kg</code> per batch so you see if lowering <code>TM</code> saves power!</p>
+        </div>
+
+        <div class="info-card">
+          <h4>D. How to Connect Machine PLC + Energy Meters</h4>
+          <ul>
+            <li><strong>Step 1 (Machine PLC):</strong> Read <code>Run (0/1)</code>, <code>RPM</code>, <code>Output kg</code>, <code>Breaks</code>, <code>Fault Code</code> over Modbus TCP / OPC-UA / RS-485.</li>
+            <li><strong>Step 2 (kWh Meters):</strong> Attach RS-485 Modbus sub-meters on each machine panel to read <code>kW</code> and <code>Total kWh</code> every 60s.</li>
+            <li><strong>Step 3 (Edge Gateway PC):</strong> Local mill PC polls PLCs + meters and sends JSON to ERP (<code>POST /api/telemetry/machine</code>).</li>
+            <li><strong>Step 4 (ERP Auto-Join):</strong> ERP links PLC time + kWh + Worker Badge + active Batch ID automatically.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step-footer">
+        <button class="nav-btn" onclick="goStep(3)">← Back: 104-Bale Mixing</button>
+        <button class="nav-btn primary" onclick="goStep(5)">Next: Step 5 · Buyer &amp; Profit Loop →</button>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 5: BUYER & FEEDBACK LOOP ==================== -->
+    <section class="stage-panel" id="step-5">
+      <span class="stage-badge b5">Step 5 of 5 · Yarn Lab, Buyer Dispatch &amp; ROI Feedback</span>
+      <h2>Final Yarn Quality, Buyer Order &amp; Feedback Back to Vendor</h2>
+      <p class="intro">
+        The final step connects the finished yarn cones back to the exact <strong>104-bale cotton issue</strong> and the <strong>Buyer's order</strong>—proving which ginner and broker actually made the mill money.
+      </p>
+
+      <div class="cards-2 block">
+        <div class="info-card">
+          <h4>Buyer Info &amp; Order Spec</h4>
+          <ul>
+            <li><strong>Buyer Master:</strong> Customer name, Domestic/Export, payment terms.</li>
+            <li><strong>Order Spec:</strong> Count (<code>60s–68s Compact</code>), minimum required <code>CSP</code>, max IPI, cone weight.</li>
+            <li><strong>Twist Rule:</strong> Don't waste extra twist (and Ring Frame power) giving surplus CSP if the buyer doesn't pay extra for it.</li>
+          </ul>
+        </div>
+        <div class="info-card">
+          <h4>True Cost &amp; Vendor Feedback</h4>
+          <ul>
+            <li><strong>Yarn Recovery %:</strong> <code>Saleable Cones kg ÷ Cotton Issued kg × 100</code></li>
+            <li><strong>Energy Cost/kg:</strong> Metered <code>kWh</code> across all 8 machines ÷ Saleable kg</li>
+            <li><strong>Net Margin/kg:</strong> <code>Selling Price − (Cotton + Power + Waste + Conversion)</code></li>
+            <li>Feeds straight back to <strong>Step 1</strong> to rank Ginners &amp; Brokers by real mill profit!</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout c5">
+        <strong>Summary of the Whole Loop:</strong><br>
+        <strong>1. Vendor &amp; Contract</strong> → <strong>2. Lab Test &amp; Score</strong> → <strong>3. 104-Bale Mix</strong> → <strong>4. 8 Machines (PLC + Worker + Time + kWh)</strong> → <strong>5. Yarn Lab &amp; Buyer Profit</strong> → back to smarter Cotton Buying!
+      </div>
+
+      <div class="block">
+        <h3>Live Solution: Buyer Spec, Power Cost &amp; Net Margin/kg Calculator</h3>
+        <div class="mix-editor">
+          <div class="mix-field"><label>Buyer Min CSP</label><input id="buy-min-csp" type="number" value="2800" oninput="calcBuyerMargin()"></div>
+          <div class="mix-field"><label>Actual Yarn CSP</label><input id="buy-act-csp" type="number" value="2910" oninput="calcBuyerMargin()"></div>
+          <div class="mix-field"><label>Selling Price (₹/kg)</label><input id="buy-sell" type="number" value="365" oninput="calcBuyerMargin()"></div>
+          <div class="mix-field"><label>Cotton Cost (₹/kg yarn)</label><input id="buy-cot" type="number" value="235" oninput="calcBuyerMargin()"></div>
+          <div class="mix-field"><label>Electricity Rate (₹/kWh)</label><input id="buy-rate" type="number" step="0.1" value="7.5" oninput="calcBuyerMargin()"></div>
+          <div class="mix-field"><label>Other Conversion (₹/kg)</label><input id="buy-conv" type="number" value="48" oninput="calcBuyerMargin()"></div>
+        </div>
+        <div id="buyer-margin-out" class="callout c5" style="margin-bottom:0;"></div>
+      </div>
+
+      <div class="block">
+        <h3>Visual Map: Where Cotton Travels Step-by-Step</h3>
+        <div class="travel-map">
+          <div class="t-node t1">
+            <small>1. Purchase</small>
+            <strong>Vendor &amp; Contract</strong>
+            <span>Ginner + Broker + Agreed mm (30.8–31.5)</span>
+          </div>
+          <div class="t-node t2">
+            <small>2. Warehouse &amp; Lab</small>
+            <strong>Inward Time + HVI/AFIS</strong>
+            <span>Arrival Date/Time + 100-Pt Score</span>
+          </div>
+          <div class="t-node t3">
+            <small>3. Godown Mix</small>
+            <strong>104-Bale Batch ID</strong>
+            <span>Steady daily blend + TM target</span>
+          </div>
+          <div class="t-node t4">
+            <small>4A. Prep Machines</small>
+            <strong>Blowroom → Card → Draw</strong>
+            <span>Clean tufts &amp; sliver · ~19% power</span>
+          </div>
+          <div class="t-node t4">
+            <small>4B. Combing</small>
+            <strong>Lap &amp; Comber</strong>
+            <span>14.5% Noil removed · ~8% power</span>
+          </div>
+          <div class="t-node t4">
+            <small>4C. Roving</small>
+            <strong>Finisher → Simplex</strong>
+            <span>Draft to roving · ~10% power</span>
+          </div>
+          <div class="t-node t-peak">
+            <small>4D. Peak Energy</small>
+            <strong>Ring Frame (60s–68s)</strong>
+            <span>TM 3.58–3.75 · 56% total power!</span>
+          </div>
+          <div class="t-node t5">
+            <small>5. Final Output</small>
+            <strong>Autoconer → Buyer</strong>
+            <span>Actual CSP, Recovery % &amp; Profit/kg</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>Complete Summary: What This Module Solves &amp; Tracks (All-in-One Table)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Where Cotton Travels</th>
+                <th>What Problem It Solves</th>
+                <th>Machine &amp; Time Taken</th>
+                <th>Worker &amp; Idle Check</th>
+                <th>Energy Check (kWh)</th>
+                <th>Quantity &amp; Quality Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="Stage"><strong>1. Vendor &amp; Contract</strong></td>
+                <td data-label="Solves">Stops false complaints &amp; merges duplicate ginner names</td>
+                <td data-label="Machine / Time">Delivery window tracking (no machine)</td>
+                <td data-label="Worker / Idle">Purchase Office confirmation</td>
+                <td data-label="Energy (kWh)">—</td>
+                <td data-label="Qty &amp; Quality">Agreed length (e.g. <code>30.8–31.5 mm</code>) &amp; rate/candy</td>
+              </tr>
+              <tr>
+                <td data-label="Stage"><strong>2. Warehouse Gate &amp; Lab</strong></td>
+                <td data-label="Solves">Stores exact warehouse arrival date/time &amp; catches short bales (Lot 107)</td>
+                <td data-label="Machine / Time"><code>warehouse_inward_at</code> (Date &amp; Time) + Lab test time</td>
+                <td data-label="Worker / Idle">Gate/Stores receipt + Clerk upload + Admin review</td>
+                <td data-label="Energy (kWh)">—</td>
+                <td data-label="Qty &amp; Quality">Godown Bay, Bales, 100-Pt Score, HVI/AFIS, 20-bale moisture</td>
+              </tr>
+              <tr>
+                <td data-label="Stage"><strong>3. 104-Bale Mixing</strong></td>
+                <td data-label="Solves">Prevents running out of stock or wasting top cotton too early</td>
+                <td data-label="Machine / Time">Batch start timestamp (<code>MIX-16DEC-01</code>)</td>
+                <td data-label="Worker / Idle">Mixing supervisor scan</td>
+                <td data-label="Energy (kWh)">—</td>
+                <td data-label="Qty &amp; Quality">104 bales (~17,160 kg) locked into daily batch + TM plan</td>
+              </tr>
+              <tr>
+                <td data-label="Stage"><strong>4A. Blowroom → Card → Draw</strong></td>
+                <td data-label="Solves">Tracks contamination, trash removal &amp; early waste %</td>
+                <td data-label="Machine / Time">~4–7 hrs per stage via PLC clock</td>
+                <td data-label="Worker / Idle">Shift A/B/C badge + bale/can idle</td>
+                <td data-label="Energy (kWh)">Sub-meters #EM-01..03 (~19% power)</td>
+                <td data-label="Qty &amp; Quality">Dropping/flat waste % out, sliver hank &amp; <code>CVm%</code></td>
+              </tr>
+              <tr>
+                <td data-label="Stage"><strong>4B. Comber &amp; Finisher</strong></td>
+                <td data-label="Solves">Controls exact noil loss so costly long cotton isn't wasted</td>
+                <td data-label="Machine / Time">~6–8.5 hrs via PLC + lap change</td>
+                <td data-label="Worker / Idle">Shift B operator + lap-change idle</td>
+                <td data-label="Energy (kWh)">Sub-meters #EM-04..05 (~11% power)</td>
+                <td data-label="Qty &amp; Quality"><strong>14.5% Noil</strong> removed, combed <code>SFC(w)</code> &amp; 1m <code>CVm%</code></td>
+              </tr>
+              <tr>
+                <td data-label="Stage"><strong>4C. Simplex → Ring Frame</strong></td>
+                <td data-label="Solves"><strong>Finds where 56% electricity goes</strong> &amp; links cotton to end breaks</td>
+                <td data-label="Machine / Time">Spindle hours + total lag to yarn lab</td>
+                <td data-label="Worker / Idle">Shift B/C operator + doffing/break idle</td>
+                <td data-label="Energy (kWh)">Sub-meters #EM-06..07 (<strong>56% at Ring Frame!</strong>)</td>
+                <td data-label="Qty &amp; Quality">Ne <code>60s–68s</code> cops, TM/TPI, breaks/100 sp-hr, <strong>Actual CSP</strong></td>
+              </tr>
+              <tr>
+                <td data-label="Stage"><strong>5. Autoconer → Buyer</strong></td>
+                <td data-label="Solves">Proves which ginner &amp; TM gives highest profit without over-twisting</td>
+                <td data-label="Machine / Time">Winding finish &amp; dispatch date</td>
+                <td data-label="Worker / Idle">Shift operator + clearer cut stops</td>
+                <td data-label="Energy (kWh)">Total batch <code>kWh ÷ Saleable kg</code> (UKG)</td>
+                <td data-label="Qty &amp; Quality"><strong>Saleable cones kg</strong>, Recovery %, IPI, Net Margin/kg → back to Step 1</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="step-footer">
+        <button class="nav-btn" onclick="goStep(4)">← Back: Production &amp; PLC Power</button>
+        <button class="nav-btn primary" onclick="goStep(1)">↻ Start Again at Step 1</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="mobile-bottom-bar" aria-label="Mobile step navigation">
+    <button id="m-prev" onclick="stepDelta(-1)" disabled>← Prev</button>
+    <span id="m-label">Step 1 / 5</span>
+    <button id="m-next" class="next" onclick="stepDelta(1)">Next →</button>
+  </div>
+
+  <script>
+    const VENDORS = [
+      { name: "Shreeji", broker: "BALDEV", lots: 9, span: "31.17 mm", mic: "4.32", sfc: "8.2%", verdicts: "3 Favourable · 3 One short bale · 1 Okay · 1 Low length · 1 High SFC" },
+      { name: "Shivdhara", broker: "BALDEV", lots: 9, span: "31.21 mm", mic: "3.93", sfc: "8.5%", verdicts: "5 Okay · 3 Favourable · 1 One short bale" },
+      { name: "Tirupati Ginning and Agro Industries", broker: "BALDEV", lots: 8, span: "31.00 mm", mic: "4.14", sfc: "8.7%", verdicts: "4 Awaiting reports · 2 Okay · 1 One short bale · 1 Low length" },
+      { name: "Rishi Fibers", broker: "BALDEV", lots: 8, span: "31.60 mm", mic: "4.31", sfc: "8.0%", verdicts: "5 Okay · 2 Favourable · 1 Partial profile" },
+      { name: "Mahavir", broker: "BALDEV", lots: 6, span: "30.60 mm", mic: "4.51", sfc: "8.5%", verdicts: "2 High mic · 2 Low length · 1 One short bale · 1 Awaiting" },
+      { name: "Hari Om", broker: "BALDEV", lots: 3, span: "31.86 mm", mic: "4.24", sfc: "7.4%", verdicts: "3 Favourable" },
+      { name: "R.K. Cottex", broker: "BALDEV", lots: 3, span: "31.05 mm", mic: "4.25", sfc: "7.9%", verdicts: "2 Favourable · 1 One short bale" },
+      { name: "Hariom Ginning and Pressing", broker: "BALDEV", lots: 3, span: "31.60 mm", mic: "4.34", sfc: "7.1%", verdicts: "2 Awaiting reports · 1 Favourable" },
+      { name: "Sree Guru Ragavendra Ginning and Pressing", broker: "BALDEV", lots: 2, span: "30.10 mm", mic: "3.98", sfc: "10.2%", verdicts: "2 Low length" },
+      { name: "Tirupati", broker: "BALDEV", lots: 2, span: "31.72 mm", mic: "4.32", sfc: "7.6%", verdicts: "1 Favourable · 1 Okay" },
+      { name: "Riddhi Siddhi", broker: "BALDEV", lots: 2, span: "30.64 mm", mic: "4.27", sfc: "7.9%", verdicts: "2 Low length" },
+      { name: "G.S. Cotton", broker: "BALDEV", lots: 2, span: "31.08 mm", mic: "4.50", sfc: "7.4%", verdicts: "1 Favourable · 1 High mic" },
+      { name: "Navin Cotton Fibers", broker: "BALDEV", lots: 2, span: "—", mic: "—", sfc: "—", verdicts: "2 Awaiting reports" },
+      { name: "M.B. COTTEX", broker: "BHARATH", lots: 2, span: "30.13 mm", mic: "4.24", sfc: "8.6%", verdicts: "2 Low length" },
+      { name: "Sachin Fine Cot Fibers", broker: "BHARATH", lots: 2, span: "31.02 mm", mic: "4.12", sfc: "8.4%", verdicts: "1 Okay · 1 Low length" },
+      { name: "PCK", broker: "KUNAL", lots: 2, span: "31.22 mm", mic: "4.21", sfc: "8.6%", verdicts: "1 Favourable · 1 One short bale" },
+      { name: "Om Shankar", broker: "KUNAL", lots: 2, span: "30.46 mm", mic: "4.16", sfc: "9.2%", verdicts: "1 Okay · 1 One short bale" },
+      { name: "Rajdip", broker: "BALDEV", lots: 1, span: "31.24 mm", mic: "4.17", sfc: "8.7%", verdicts: "1 One short bale" },
+      { name: "Manjeet", broker: "RAJMOHAN", lots: 1, span: "31.07 mm", mic: "4.06", sfc: "9.1%", verdicts: "1 One short bale" },
+      { name: "Jogeshwari Ginning and Pressing", broker: "BALDEV", lots: 1, span: "31.17 mm", mic: "4.21", sfc: "8.0%", verdicts: "1 Favourable" },
+      { name: "Naman Cotton", broker: "BALDEV", lots: 1, span: "31.35 mm", mic: "4.04", sfc: "10.7%", verdicts: "1 High SFC" },
+      { name: "Sree Parimala Cotton Ginning & Pressing", broker: "BALDEV", lots: 1, span: "30.43 mm", mic: "3.89", sfc: "9.7%", verdicts: "1 One short bale" },
+      { name: "Vyankatesh Seeds Processing Plant", broker: "BALDEV", lots: 1, span: "31.69 mm", mic: "4.10", sfc: "8.7%", verdicts: "1 Okay" },
+      { name: "Anuradha Enterprises", broker: "KUNAL", lots: 1, span: "29.90 mm", mic: "3.89", sfc: "9.8%", verdicts: "1 Low length" },
+      { name: "Agrasen", broker: "BHARATH", lots: 1, span: "31.75 mm", mic: "4.18", sfc: "8.1%", verdicts: "1 Okay" },
+      { name: "Vallabh", broker: "BALDEV", lots: 1, span: "30.35 mm", mic: "4.13", sfc: "8.1%", verdicts: "1 Low length" }
+    ];
+
+    let curBroker = "ALL";
+    let curStep = 1;
+    let mergeAliases = true;
+    const STORAGE_KEY = "sowmiya_erp_flow_v1";
+
+    function toggleMergeAliases() {
+      mergeAliases = !mergeAliases;
+      const btn = document.getElementById("alias-toggle");
+      btn.classList.toggle("active", mergeAliases);
+      btn.textContent = "Merge Duplicate Names: " + (mergeAliases ? "ON" : "OFF");
+      renderVendorRows();
+    }
+
+    function getVendorList() {
+      if (!mergeAliases) return VENDORS;
+      const aliasMap = {
+        "Tirupati": "Tirupati Ginning and Agro Industries",
+        "Hari Om": "Hariom Ginning and Pressing"
+      };
+      const grouped = {};
+      VENDORS.forEach(v => {
+        const key = aliasMap[v.name] || v.name;
+        if (!grouped[key]) {
+          grouped[key] = { ...v, name: key, _spans: [], _mics: [], _sfcs: [], _vList: [v.verdicts] };
+          if (v.span !== "—") grouped[key]._spans.push({ w: v.lots, val: parseFloat(v.span) });
+          if (v.mic !== "—") grouped[key]._mics.push({ w: v.lots, val: parseFloat(v.mic) });
+          if (v.sfc !== "—") grouped[key]._sfcs.push({ w: v.lots, val: parseFloat(v.sfc) });
+        } else {
+          grouped[key].lots += v.lots;
+          grouped[key]._vList.push(v.verdicts);
+          if (v.span !== "—") grouped[key]._spans.push({ w: v.lots, val: parseFloat(v.span) });
+          if (v.mic !== "—") grouped[key]._mics.push({ w: v.lots, val: parseFloat(v.mic) });
+          if (v.sfc !== "—") grouped[key]._sfcs.push({ w: v.lots, val: parseFloat(v.sfc) });
+        }
+      });
+      const wAvg = arr => {
+        if (!arr.length) return "—";
+        const tw = arr.reduce((a, b) => a + b.w, 0);
+        return (arr.reduce((a, b) => a + b.w * b.val, 0) / tw).toFixed(2);
+      };
+      return Object.values(grouped).map(g => {
+        const s = wAvg(g._spans);
+        const m = wAvg(g._mics);
+        const sf = g._sfcs.length ? (g._sfcs.reduce((a, b) => a + b.w * b.val, 0) / g._sfcs.reduce((a, b) => a + b.w, 0)).toFixed(1) + "%" : "—";
+        return {
+          name: g.name + (g._vList.length > 1 ? " (Merged)" : ""),
+          broker: g.broker,
+          lots: g.lots,
+          span: s === "—" ? "—" : s + " mm",
+          mic: m,
+          sfc: sf,
+          verdicts: g._vList.join(" + ")
+        };
+      }).sort((a, b) => b.lots - a.lots);
+    }
+
+    function getVendorStatusBadge(v) {
+      if (v.span === "—") return `<span class="stage-pill sp-wait">PENDING</span>`;
+      const lowOrHighRisk = /Low length|High mic|High SFC/i.test(v.verdicts);
+      const favOnly = /^\d+\s+Favourable/i.test(v.verdicts) && !lowOrHighRisk && !/One short bale/i.test(v.verdicts);
+      if (favOnly || (parseFloat(v.span) >= 31.5 && !lowOrHighRisk)) return `<span class="stage-pill sp-done">PREFERRED</span>`;
+      if (lowOrHighRisk && !/Favourable/i.test(v.verdicts)) return `<span class="stage-pill" style="background:#fee2e2;color:#991b1b;border:1px solid #fecaca;">AVOID / REVIEW</span>`;
+      return `<span class="stage-pill" style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;">WATCH</span>`;
+    }
+
+    function goStep(n) {
+      curStep = n;
+      document.querySelectorAll(".step-tab").forEach(t => t.classList.toggle("active", Number(t.dataset.step) === n));
+      document.querySelectorAll(".stage-panel").forEach(p => p.classList.toggle("active", p.id === "step-" + n));
+      document.getElementById("m-label").textContent = "Step " + n + " / 5";
+      document.getElementById("m-prev").disabled = (n === 1);
+      document.getElementById("m-next").textContent = (n === 5) ? "↻ Step 1" : "Next →";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function stepDelta(d) {
+      if (d === 1 && curStep === 5) return goStep(1);
+      const next = Math.max(1, Math.min(5, curStep + d));
+      goStep(next);
+    }
+
+    function setBroker(broker, btn) {
+      curBroker = broker;
+      document.querySelectorAll("#step-1 .pill-btn:not(#alias-toggle)").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderVendorRows();
+    }
+
+    function renderVendorRows() {
+      const q = (document.getElementById("ginner-search").value || "").trim().toLowerCase();
+      const rows = getVendorList().filter(v =>
+        (curBroker === "ALL" || v.broker === curBroker) &&
+        (!q || v.name.toLowerCase().includes(q) || v.broker.toLowerCase().includes(q))
+      );
+      document.getElementById("vendor-rows").innerHTML = rows.map(v => `
+        <tr>
+          <td data-label="Ginner"><strong>${v.name}</strong></td>
+          <td data-label="Broker">${v.broker}</td>
+          <td data-label="Lots"><strong>${v.lots}</strong></td>
+          <td data-label="Avg Length">${v.span}</td>
+          <td data-label="Avg Mic">${v.mic}</td>
+          <td data-label="Avg SFC(w)">${v.sfc}</td>
+          <td data-label="Repeat Buy">${getVendorStatusBadge(v)}</td>
+          <td data-label="Quality">${v.verdicts}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="8" style="color:var(--muted);">No matching vendors.</td></tr>`;
+    }
+
+    function checkShortBale() {
+      const min = parseFloat(document.getElementById("sb-min").value) || 30.8;
+      const vals = (document.getElementById("sb-draws").value || "").split(",").map(x => parseFloat(x.trim())).filter(n => !isNaN(n));
+      const out = document.getElementById("sb-result");
+      if (!vals.length) { out.innerHTML = "Enter bale lengths separated by commas."; return; }
+      const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+      const short = vals.filter(v => v < min);
+      if (short.length === 0) {
+        out.style.background = "#ecfdf5"; out.style.borderColor = "#a7f3d0";
+        out.innerHTML = `<strong>✓ PASS:</strong> Average is <strong>${avg.toFixed(2)} mm</strong> and all ${vals.length} bales clear the ${min.toFixed(2)} mm contract minimum.`;
+      } else {
+        out.style.background = "#fef2f2"; out.style.borderColor = "#fecaca";
+        out.innerHTML = `<strong>⚠ SHORT BALE ALERT:</strong> Mean is <strong>${avg.toFixed(2)} mm</strong> (looks passing!), BUT <strong>${short.length} of ${vals.length} bales</strong> fell below ${min.toFixed(2)} mm (${short.join(", ")} mm). Flag supplier before paying premium!`;
+      }
+    }
+
+    renderVendorRows();
+    checkShortBale();
+
+    // Live 8-Machine Process-to-Process Tracker
+    const PROD_STAGES = [
+      { name: "1. Blowroom", time: "06:15–10:30", worker: "Murugan (Shift A) · 10m idle", qty: "17,160 kg → 16,645 kg", qual: "Clean tufts · Moisture checked", power: "3,350 kWh (7%)" },
+      { name: "2. Carding", time: "07:00–13:45", worker: "Senthil (Shift A) · 15m idle", qty: "16,645 kg → 15,896 kg", qual: "Sliver CVm 3.4% · 82% neps out", power: "4,310 kWh (9%)" },
+      { name: "3. Breaker Draw Frame", time: "09:30–14:15", worker: "Karthik (Shift A/B) · 5m idle", qty: "15,896 kg → 15,816 kg", qual: "Sliver Hank 0.12 · CVm 2.9%", power: "1,440 kWh (3%)" },
+      { name: "4. Lap & Comber", time: "11:00–19:30", worker: "Anitha (Shift B) · 25m idle", qty: "15,816 kg → 13,522 kg (14.5% Noil)", qual: "Combed SFC(w) 4.1%", power: "3,830 kWh (8%)" },
+      { name: "5. Finisher Draw Frame", time: "14:30–20:45", worker: "Anitha (Shift B) · 8m idle", qty: "13,522 kg → 13,454 kg", qual: "1m CVm 2.4%", power: "1,440 kWh (3%)" },
+      { name: "6. Simplex (Speed Frame)", time: "16:00–01:30", worker: "Vignesh (Shift B/C) · 20m idle", qty: "13,454 kg → 13,320 kg", qual: "Roving CVm 3.8%", power: "3,355 kWh (7%)" },
+      { name: "7. Ring Frame Compact", time: "19:00–03:30", worker: "Priya & Mani (Shift C) · 35m idle", qty: "13,320 kg → 12,854 kg cops", qual: "Actual CSP 2910 · Breaks 14/100", power: "26,840 kWh (56% — HIGHEST)", peak: true },
+      { name: "8. Autoconer & Yarn Lab", time: "02:30–06:00", worker: "Deepa (Shift C) · 10m idle", qty: "12,854 kg → 12,612 kg cones", qual: "Final CSP, IPI & 73.5% Recovery", power: "3,360 kWh (7%)" }
+      { machineKey: "Blowroom #1", name: "1. Blowroom", time: "06:15–10:30", worker: "Murugan (Shift A) · 10m idle", qty: "17,160 kg → 16,645 kg", qual: "Clean tufts · Moisture checked", wasteQty: "515 kg (3.0%)", wasteHow: "Dropping & Microdust", wasteQual: "Waste: Leaf, seed coat & dust · Out: Clean tufts (8.6% moist)", power: "3,350 kWh (7%)" },
+      { machineKey: "Carding #01–06", name: "2. Carding", time: "07:00–13:45", worker: "Senthil (Shift A) · 15m idle", qty: "16,645 kg → 15,896 kg", qual: "Sliver CVm 3.4% · 82% neps out", wasteQty: "749 kg (4.5%)", wasteHow: "Flat Strips & Lickerin", wasteQual: "Waste: Neps, immature & short fibre · Out: Sliver CVm 3.4%", power: "4,310 kWh (9%)" },
+      { machineKey: "Breaker Draw Frame", name: "3. Breaker Draw Frame", time: "09:30–14:15", worker: "Karthik (Shift A/B) · 5m idle", qty: "15,896 kg → 15,816 kg", qual: "Sliver Hank 0.12 · CVm 2.9%", wasteQty: "80 kg (0.5%)", wasteHow: "Soft Sliver Waste (Reusable)", wasteQual: "Waste: Clean sliver ends (reusable) · Out: Hank 0.12, CVm 2.9%", power: "1,440 kWh (3%)" },
+      { machineKey: "Lap & Comber #01–04", name: "4. Lap & Comber", time: "11:00–19:30", worker: "Anitha (Shift B) · 25m idle", qty: "15,816 kg → 13,522 kg (14.5% Noil)", qual: "Combed SFC(w) 4.1%", wasteQty: "2,294 kg (14.5%)", wasteHow: "Comber Noil (By-product)", wasteQual: "Waste: Short fibres <14mm & neps (saleable noil) · Out: SFC(w) 4.1%", power: "3,830 kWh (8%)" },
+      { machineKey: "Finisher Draw Frame", name: "5. Finisher Draw Frame", time: "14:30–20:45", worker: "Anitha (Shift B) · 8m idle", qty: "13,522 kg → 13,454 kg", qual: "1m CVm 2.4%", wasteQty: "68 kg (0.5%)", wasteHow: "Soft Sliver Waste (Reusable)", wasteQual: "Waste: Clean combed sliver · Out: 1m CVm 2.4%", power: "1,440 kWh (3%)" },
+      { machineKey: "Simplex #01–02", name: "6. Simplex (Speed Frame)", time: "16:00–01:30", worker: "Vignesh (Shift B/C) · 20m idle", qty: "13,454 kg → 13,320 kg", qual: "Roving CVm 3.8%", wasteQty: "134 kg (1.0%)", wasteHow: "Roving / Bobbin End Waste", wasteQual: "Waste: Soft roving (reusable) · Out: Roving CVm 3.8%", power: "3,355 kWh (7%)" },
+      { machineKey: "Ring Frame #04–08", name: "7. Ring Frame Compact", time: "19:00–03:30", worker: "Priya & Mani (Shift C) · 35m idle", qty: "13,320 kg → 12,854 kg cops", qual: "Actual CSP 2910 · Breaks 14/100", wasteQty: "466 kg (3.5%)", wasteHow: "Pneumafil (soft) + Hard Waste", wasteQual: "Waste: Pneumafil reusable + hard twisted · Out: Ne 60s CSP 2910", power: "26,840 kWh (56% — HIGHEST)", peak: true },
+      { machineKey: "Autoconer #02", name: "8. Autoconer & Yarn Lab", time: "02:30–06:00", worker: "Deepa (Shift C) · 10m idle", qty: "12,854 kg → 12,612 kg cones", qual: "Final CSP, IPI & 73.5% Recovery", wasteQty: "242 kg (1.9%)", wasteHow: "Clearer Cuts (Hard Waste)", wasteQual: "Waste: Thick/thin clearer yarn cuts · Out: Saleable Cones CSP 2910", power: "3,360 kWh (7%)" }
+    ];
+
+    let activeStageIdx = 0; // Starts at Process 1 (index 0)
+
+    function loadMixPreset(name, span, str, mic, sfc, moist, target, btn) {
+      document.querySelectorAll("#step-3 .pill-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      document.getElementById("mix-name").value = name;
+      document.getElementById("mix-span").value = span;
+      document.getElementById("mix-str").value = str;
+      document.getElementById("mix-mic").value = mic;
+      document.getElementById("mix-sfc").value = sfc;
+      document.getElementById("mix-moist").value = moist;
+      document.getElementById("mix-target").value = target;
+      syncMixToTracker();
+    }
+
+    function syncMixToTracker() {
+      const name = (document.getElementById("mix-name").value || "MIX-BATCH").trim();
+      const span = document.getElementById("mix-span").value || "—";
+      const str = document.getElementById("mix-str").value || "—";
+      const mic = document.getElementById("mix-mic").value || "—";
+      const sfc = document.getElementById("mix-sfc").value || "—";
+      const moist = document.getElementById("mix-moist").value || "—";
+      const target = document.getElementById("mix-target").value || "Ne 60s Compact";
+      const whLot = (document.getElementById("wh-lot").value || "Lot 107").trim();
+      const whDtRaw = document.getElementById("wh-dt").value || "";
+      const whDt = whDtRaw ? whDtRaw.replace("T", " ") : "—";
+      const whBay = (document.getElementById("wh-bay").value || "Spinners").trim();
+
+      const L = parseFloat(span) || 0, S = parseFloat(str) || 0, M = parseFloat(mic) || 0, sfcNum = parseFloat(sfc) || 0;
+      const estCsp = (L > 0 && S > 0 && M > 0) ? Math.round((285 * Math.sqrt((L / 2.1) * S / M) + 593 - 13 * 61) * 1.145) : 0;
+      let bucket = "Regular Daily Supply";
+      if (M > 0 && (M < 3.8 || M > 4.5 || sfcNum >= 10)) bucket = "Small Issue (Cap ≤ 2 bales/day)";
+      else if (L >= 31.3 && S >= 24 && sfcNum <= 8.0) bucket = "Season Reserve (Pace over 120 days)";
+      const gateEl = document.getElementById("mix-gate-out");
+      if (gateEl) {
+        gateEl.innerHTML = `<strong>Quality Gate &amp; Fibre CSP Check (Ne 61 · 14.5% Noil):</strong> Bucket = <strong>${bucket}</strong> · Estimated Fibre CSP = <strong>${estCsp}</strong>`;
+      }
+
+      document.getElementById("trk-title").textContent = "Batch: " + name + " (" + target + ")";
+      document.getElementById("trk-quality").innerHTML =
+        `<strong>Warehouse Inward (${whLot}):</strong> ${whDt} (${whBay})<br>` +
+        `Cotton Quality After 104-Bale Mix: <strong>${span} mm</strong> span · <strong>${str} g/tex</strong> · Mic <strong>${mic}</strong> · SFC(w) <strong>${sfc}%</strong> · Moisture <strong>${moist}%</strong>`;
+      saveState();
+      renderLiveTracker();
+    }
+
+    function startBatchInProduction() {
+      activeStageIdx = 0;
+      syncMixToTracker();
+      goStep(4);
+    }
+
+    function completeCurrentStage() {
+      if (activeStageIdx < PROD_STAGES.length) {
+        activeStageIdx++;
+        saveState();
+        renderLiveTracker();
+      }
+    }
+
+    function resetTracker() {
+      activeStageIdx = 0;
+      saveState();
+      renderLiveTracker();
+    }
+
+    function renderLiveTracker() {
+      const name = (document.getElementById("mix-name").value || "MIX-BATCH").trim();
+      const btn = document.getElementById("btn-next-proc");
+      const nowEl = document.getElementById("trk-now");
+
+      if (activeStageIdx >= PROD_STAGES.length) {
+        nowEl.textContent = "✓ ALL 8 PROCESSES COMPLETED — Ready for Buyer Dispatch (Step 5)!";
+        btn.disabled = true;
+        btn.textContent = "✓ All 8 Processes Complete";
+      } else {
+        const cur = PROD_STAGES[activeStageIdx];
+        nowEl.textContent = "● RUNNING NOW: " + cur.name + " (Batch: " + name + ")";
+        btn.disabled = false;
+        btn.textContent = (activeStageIdx === PROD_STAGES.length - 1)
+          ? "✓ Finish Process 8 (Ready for Buyer) →"
+          : "✓ Complete " + cur.name + " & Move to Process " + (activeStageIdx + 2) + " →";
+      }
+
+      document.getElementById("live-machine-grid").innerHTML = PROD_STAGES.map((s, idx) => {
+        const isDone = idx < activeStageIdx;
+        const isRun = idx === activeStageIdx;
+        const pillCls = isDone ? "sp-done" : (isRun ? "sp-run" : "sp-wait");
+        const pillTxt = isDone ? "✓ Completed" : (isRun ? "● Running Now (" + name + ")" : "○ Waiting");
+        const boxCls = "m-box" + (isRun ? " active-run" : "") + (s.peak ? " peak-box" : "");
+        return `
+          <div class="${boxCls}">
+            <span class="stage-pill ${pillCls}">${pillTxt}</span>
+            <h4>${s.name}</h4>
+            <p><strong>Batch:</strong> ${name}</p>
+            <p><strong>Time:</strong> ${s.time}</p>
+            <p><strong>Worker:</strong> ${s.worker}</p>
+            <p><strong>Qty:</strong> ${s.qty}</p>
+            <p><strong>Quality Out:</strong> ${s.qual}</p>
+            <p style="${s.peak ? 'color:#b91c1c;font-weight:700;' : ''}"><strong>Power:</strong> ${s.power}</p>
+          </div>
+        `;
+      }).join("");
+      renderLiveFloorBoard();
+    }
+
+    function renderLiveFloorBoard() {
+      const boardEl = document.getElementById("live-floor-board");
+      const wasteEl = document.getElementById("waste-totals");
+      if (!boardEl || !wasteEl) return;
+      const batch = (document.getElementById("mix-name").value || "MIX-BATCH").trim();
+      const target = (document.getElementById("mix-target").value || "Ne 60s Compact").trim();
+      const roster = (typeof empRoster !== "undefined" && Array.isArray(empRoster)) ? empRoster : [];
+
+      wasteEl.innerHTML = `
+        <div class="info-card" style="background:#eff6ff;border-color:#bfdbfe;">
+          <h4>Cotton Fed (104 Bales)</h4>
+          <p style="font-size:18px;font-weight:800;color:#1d4ed8;">17,160 kg (Batch: ${batch})</p>
+        </div>
+        <div class="info-card" style="background:#fef2f2;border-color:#fecaca;">
+          <h4>Total Waste Across 8 Stages</h4>
+          <p style="font-size:18px;font-weight:800;color:#b91c1c;">4,548 kg (26.5% · incl. 14.5% Noil)</p>
+        </div>
+        <div class="info-card" style="background:#ecfdf5;border-color:#a7f3d0;">
+          <h4>Final Saleable Yarn &amp; Recovery</h4>
+          <p style="font-size:18px;font-weight:800;color:#166534;">12,612 kg (73.5% Recovery)</p>
+        </div>
+      `;
+
+      boardEl.innerHTML = PROD_STAGES.map((s, idx) => {
+        const isDone = idx < activeStageIdx;
+        const isRun = idx === activeStageIdx;
+        const stBadge = isDone
+          ? `<span class="stage-pill sp-done">✓ Done</span>`
+          : (isRun ? `<span class="stage-pill sp-run">● RUNNING NOW</span>` : `<span class="stage-pill sp-wait">○ Queued</span>`);
+        const emps = roster.filter(e => e.machine === s.machineKey);
+        const empTxt = emps.length
+          ? emps.map(e => `<strong>${e.name}</strong> (${e.type} · ${e.role} · ${e.shift})`).join("<br>")
+          : s.worker;
+        return `
+          <tr>
+            <td data-label="Machine"><strong>${s.machineKey}</strong><br>${stBadge}</td>
+            <td data-label="Running Batch"><strong>${batch}</strong><br><small style="color:var(--muted);">${target}</small></td>
+            <td data-label="Employee">${empTxt}</td>
+            <td data-label="Cotton Waste"><strong>${s.wasteQty}</strong><br><small style="color:var(--muted);">${s.wasteHow}</small></td>
+            <td data-label="Waste &amp; Out Quality">${s.wasteQual}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // Machine Entry + Hourly Energy + Total 1-Day Result
+    const MACHINE_DEFAULTS = {
+      "Ring Frame #04–08": { func: "Spinning Ne 60s Compact (TM 3.69)", kwhHr: 1118, qty: 4280 },
+      "Blowroom #1": { func: "Opening & Contamination Cleaning", kwhHr: 140, qty: 5550 },
+      "Carding #01–06": { func: "Card Sliver Production", kwhHr: 180, qty: 5300 },
+      "Breaker Draw Frame": { func: "1st Passage Sliver Drawing", kwhHr: 60, qty: 5270 },
+      "Lap & Comber #01–04": { func: "Combing (14.5% Noil Removal)", kwhHr: 160, qty: 4510 },
+      "Finisher Draw Frame": { func: "Autoleveler Finisher Drawing", kwhHr: 60, qty: 4480 },
+      "Simplex #01–02": { func: "Roving Bobbin Formation", kwhHr: 140, qty: 4440 },
+      "Autoconer #02": { func: "Winding & Clearer Cuts", kwhHr: 140, qty: 4200 }
+      "Ring Frame #04–08": { func: "Spinning Ne 60s Compact (TM 3.69)", kwhHr: 1118, qty: 4280, waste: "155 kg · Pneumafil + Hard (3.5%)", qual: "Ne 60s · CSP 2910 · 14 breaks" },
+      "Blowroom #1": { func: "Opening & Contamination Cleaning", kwhHr: 140, qty: 5550, waste: "170 kg · Dropping & Dust (3.0%)", qual: "Moisture 8.6% · Clean tufts" },
+      "Carding #01–06": { func: "Card Sliver Production", kwhHr: 180, qty: 5300, waste: "250 kg · Flat Strips (4.5%)", qual: "Sliver CVm 3.4% · 82% neps out" },
+      "Breaker Draw Frame": { func: "1st Passage Sliver Drawing", kwhHr: 60, qty: 5270, waste: "26 kg · Soft Sliver (0.5%)", qual: "Hank 0.12 · CVm 2.9%" },
+      "Lap & Comber #01–04": { func: "Combing (14.5% Noil Removal)", kwhHr: 160, qty: 4510, waste: "765 kg · Comber Noil (14.5%)", qual: "Combed SFC(w) 4.1%" },
+      "Finisher Draw Frame": { func: "Autoleveler Finisher Drawing", kwhHr: 60, qty: 4480, waste: "22 kg · Soft Sliver (0.5%)", qual: "1m CVm 2.4%" },
+      "Simplex #01–02": { func: "Roving Bobbin Formation", kwhHr: 140, qty: 4440, waste: "45 kg · Roving Waste (1.0%)", qual: "Roving CVm 3.8%" },
+      "Autoconer #02": { func: "Winding & Clearer Cuts", kwhHr: 140, qty: 4200, waste: "80 kg · Clearer Cuts (1.9%)", qual: "Final CSP 2910 · IPI OK" }
+    };
+
+    const DEFAULT_DAY_LOGS = [
+      { machine: "Blowroom #1", status: "Running", func: "MIX-16DEC-01 · Opening 104 Bales", worker: "Murugan (Shift A)", idleReason: "LOT_CHANGEOVER", idleMin: 10, runHrs: 7.8, kwhHr: 140, qty: 5550 },
+      { machine: "Carding #01–06", status: "Running", func: "MIX-16DEC-01 · Card Sliver", worker: "Senthil (Shift A)", idleReason: "DOFFING", idleMin: 15, runHrs: 7.7, kwhHr: 180, qty: 5300 },
+      { machine: "Lap & Comber #01–04", status: "Running", func: "MIX-16DEC-01 · 14.5% Noil Combing", worker: "Anitha (Shift B)", idleReason: "LOT_CHANGEOVER", idleMin: 25, runHrs: 7.6, kwhHr: 160, qty: 4510 },
+      { machine: "Ring Frame #04–08", status: "Idle", func: "MIX-16DEC-01 · Spinning Ne 60s (TM 3.69)", worker: "Priya & Mani (Shift C)", idleReason: "HIGH_END_BREAKS", idleMin: 35, runHrs: 7.4, kwhHr: 1118, qty: 4280 }
+      { machine: "Blowroom #1", status: "Running", func: "MIX-16DEC-01 · Opening 104 Bales", worker: "Murugan (Shift A)", idleReason: "LOT_CHANGEOVER", idleMin: 10, runHrs: 7.8, kwhHr: 140, qty: 5550, waste: "170 kg · Dropping & Dust (3.0%)", qual: "Moisture 8.6% · Clean tufts" },
+      { machine: "Carding #01–06", status: "Running", func: "MIX-16DEC-01 · Card Sliver", worker: "Senthil (Shift A)", idleReason: "DOFFING", idleMin: 15, runHrs: 7.7, kwhHr: 180, qty: 5300, waste: "250 kg · Flat Strips (4.5%)", qual: "Sliver CVm 3.4%" },
+      { machine: "Lap & Comber #01–04", status: "Running", func: "MIX-16DEC-01 · 14.5% Noil Combing", worker: "Anitha (Shift B)", idleReason: "LOT_CHANGEOVER", idleMin: 25, runHrs: 7.6, kwhHr: 160, qty: 4510, waste: "765 kg · Comber Noil (14.5%)", qual: "Combed SFC(w) 4.1%" },
+      { machine: "Ring Frame #04–08", status: "Idle", func: "MIX-16DEC-01 · Spinning Ne 60s (TM 3.69)", worker: "Priya & Mani (Shift C)", idleReason: "HIGH_END_BREAKS", idleMin: 35, runHrs: 7.4, kwhHr: 1118, qty: 4280, waste: "155 kg · Pneumafil + Hard (3.5%)", qual: "Ne 60s · CSP 2910" }
+    ];
+
+    let dayLogs = DEFAULT_DAY_LOGS.map(x => ({ ...x }));
+
+    function prefillMachineDefaults() {
+      const m = document.getElementById("log-machine").value;
+      const batch = (document.getElementById("mix-name").value || "MIX-16DEC-01").trim();
+      const d = MACHINE_DEFAULTS[m];
+      if (d) {
+        document.getElementById("log-func").value = batch + " · " + d.func;
+        document.getElementById("log-kwh-hr").value = d.kwhHr;
+        document.getElementById("log-qty").value = d.qty;
+        document.getElementById("log-waste").value = d.waste;
+        document.getElementById("log-qual").value = d.qual;
+      }
+    }
+
+    function toggleIdlePrompt() {
+      const st = document.getElementById("log-status").value;
+      if (st === "Idle" && document.getElementById("log-idle-reason").value === "None (Full Run)") {
+        document.getElementById("log-idle-reason").value = "DOFFING";
+        if (Number(document.getElementById("log-idle-min").value) === 0) {
+          document.getElementById("log-idle-min").value = 20;
+        }
+      }
+    }
+
+    function addMachineLog() {
+      dayLogs.unshift({
+        machine: document.getElementById("log-machine").value,
+        status: document.getElementById("log-status").value,
+        func: (document.getElementById("log-func").value || "Running Batch").trim(),
+        worker: (document.getElementById("log-worker").value || "Operator").trim(),
+        idleReason: document.getElementById("log-idle-reason").value,
+        idleMin: parseFloat(document.getElementById("log-idle-min").value) || 0,
+        runHrs: parseFloat(document.getElementById("log-run-hrs").value) || 0,
+        kwhHr: parseFloat(document.getElementById("log-kwh-hr").value) || 0,
+        qty: parseFloat(document.getElementById("log-qty").value) || 0
+        qty: parseFloat(document.getElementById("log-qty").value) || 0,
+        waste: (document.getElementById("log-waste").value || "—").trim(),
+        qual: (document.getElementById("log-qual").value || "—").trim()
+      });
+      saveState();
+      renderMachineLogs();
+    }
+
+    function deleteMachineLog(idx) {
+      dayLogs.splice(idx, 1);
+      saveState();
+      renderMachineLogs();
+    }
+
+    function resetMachineLogs() {
+      dayLogs = DEFAULT_DAY_LOGS.map(x => ({ ...x }));
+      saveState();
+      renderMachineLogs();
+    }
+
+    let latestDayUkg = 3.80;
+
+    function renderMachineLogs() {
+      let totRunHrs = 0, totIdleMin = 0, totKwh = 0, totQty = 0;
+      const alerts = [];
+
+      document.getElementById("machine-log-rows").innerHTML = dayLogs.map((r, idx) => {
+        const entryKwh = Math.round(r.runHrs * r.kwhHr);
+        totRunHrs += r.runHrs;
+        totIdleMin += r.idleMin;
+        totKwh += entryKwh;
+        totQty += r.qty;
+
+        const util = (r.runHrs + r.idleMin / 60) > 0 ? (r.runHrs / (r.runHrs + r.idleMin / 60)) * 100 : 100;
+        if (r.idleReason === "HIGH_END_BREAKS") alerts.push(`<strong>${r.machine}:</strong> Idle due to <code>HIGH_END_BREAKS</code> (${r.idleMin} min) — check SFC(w)/short bales in active cotton batch.`);
+        if (util < 92 && r.idleMin >= 30) alerts.push(`<strong>${r.machine}:</strong> Utilization dropped to ${util.toFixed(1)}% (${r.idleMin} min idle on ${r.worker}).`);
+
+        const stBadge = r.status === "Running"
+          ? `<span class="stage-pill sp-run">● Running</span>`
+          : `<span class="stage-pill" style="background:#fee2e2;color:#991b1b;border:1px solid #fecaca;">⏸ Idle</span>`;
+        return `
+          <tr>
+            <td data-label="Machine"><strong>${r.machine}</strong><br>${stBadge}</td>
+            <td data-label="Batch Function">${r.func}</td>
+            <td data-label="Worker">${r.worker}</td>
+            <td data-label="Idle / Why">${r.idleMin} min · <code>${r.idleReason}</code><br><small style="color:var(--muted);">Util: <strong>${util.toFixed(1)}%</strong></small></td>
+            <td data-label="Hourly Energy"><strong>${r.kwhHr} kWh/hr</strong> × ${r.runHrs} hrs</td>
+            <td data-label="Shift Total"><strong>${entryKwh.toLocaleString()} kWh</strong><br>${r.qty.toLocaleString()} kg out</td>
+            <td data-label="Waste &amp; Quality"><strong>${r.waste || "—"}</strong><br><small style="color:var(--muted);">${r.qual || "—"}</small></td>
+            <td data-label="Action"><button class="btn-reset" style="padding:5px 10px;font-size:12px;" onclick="deleteMachineLog(${idx})">Delete</button></td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="7" style="color:var(--muted);">No machine entries yet. Add one above.</td></tr>`;
+      }).join("") || `<tr><td colspan="8" style="color:var(--muted);">No machine entries yet. Add one above.</td></tr>`;
+
+      const ukg = totQty > 0 ? (totKwh / totQty) : 0;
+      latestDayUkg = ukg > 0 ? ukg : 3.80;
+
+      if (ukg > 0.7 && totKwh > 10000) alerts.push(`<strong>Power Focus:</strong> Ring Frame energy dominates total kWh — test lowering TM if Buyer Min CSP permits.`);
+
+      document.getElementById("factory-alerts").innerHTML = alerts.length
+        ? `<div class="callout" style="background:#fef2f2;border:1px solid #fecaca;margin-bottom:0;"><strong>⚠ Live Factory Alerts:</strong><ul style="margin:6px 0 0;padding-left:18px;">${alerts.map(a => `<li>${a}</li>`).join("")}</ul></div>`
+        : `<div class="callout c5" style="margin-bottom:0;"><strong>✓ All logged machines running smoothly.</strong></div>`;
+
+      const dayUtil = (totRunHrs + totIdleMin / 60) > 0 ? ((totRunHrs / (totRunHrs + totIdleMin / 60)) * 100).toFixed(1) : "100.0";
+
+      document.getElementById("day-totals").innerHTML = `
+        <div class="info-card" style="background:#f0fdf4;border-color:#bbf7d0;">
+          <h4>Total 1-Day Run vs Idle Time</h4>
+          <p style="font-size:18px;font-weight:800;color:#166534;">${totRunHrs.toFixed(1)} hrs Run · ${totIdleMin} min Idle (${dayUtil}% Util)</p>
+        </div>
+        <div class="info-card" style="background:#fffbeb;border-color:#fde68a;">
+          <h4>Total 1-Day Energy Taken</h4>
+          <p style="font-size:18px;font-weight:800;color:#b45309;">${totKwh.toLocaleString()} kWh (${ukg.toFixed(2)} kWh/kg)</p>
+        </div>
+        <div class="info-card" style="background:#eff6ff;border-color:#bfdbfe;">
+          <h4>Total 1-Day Output Logged</h4>
+          <p style="font-size:18px;font-weight:800;color:#1d4ed8;">${totQty.toLocaleString()} kg across ${dayLogs.length} entries</p>
+        </div>
+      `;
+      calcBuyerMargin();
+    }
+
+    function exportDayLogCsv() {
+      const headers = ["Machine", "Status", "BatchFunction", "Worker", "IdleMin", "IdleReason", "RunHrs", "HourlyKwh", "TotalKwh", "OutputKg"];
+      const headers = ["Machine", "Status", "BatchFunction", "Worker", "IdleMin", "IdleReason", "RunHrs", "HourlyKwh", "TotalKwh", "OutputKg", "CottonWaste", "OutputQuality"];
+      const lines = [headers.join(",")].concat(dayLogs.map(r => [
+        `"${r.machine}"`, r.status, `"${r.func.replace(/"/g, '""')}"`, `"${r.worker.replace(/"/g, '""')}"`,
+        r.idleMin, r.idleReason, r.runHrs, r.kwhHr, Math.round(r.runHrs * r.kwhHr), r.qty
+        r.idleMin, r.idleReason, r.runHrs, r.kwhHr, Math.round(r.runHrs * r.kwhHr), r.qty,
+        `"${(r.waste || "").replace(/"/g, '""')}"`, `"${(r.qual || "").replace(/"/g, '""')}"`
+      ].join(",")));
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "sowmiya_1day_machine_energy_log.csv";
+      a.click();
+    }
+
+    function calcBuyerMargin() {
+      const minCsp = parseFloat(document.getElementById("buy-min-csp").value) || 2800;
+      const actCsp = parseFloat(document.getElementById("buy-act-csp").value) || 2910;
+      const sell = parseFloat(document.getElementById("buy-sell").value) || 0;
+      const cot = parseFloat(document.getElementById("buy-cot").value) || 0;
+      const rate = parseFloat(document.getElementById("buy-rate").value) || 0;
+      const conv = parseFloat(document.getElementById("buy-conv").value) || 0;
+      const powerCostPerKg = latestDayUkg * rate;
+      const margin = sell - cot - powerCostPerKg - conv;
+      const surplus = actCsp - minCsp;
+      const twistMsg = surplus >= 80
+        ? `Surplus +${surplus} CSP above Buyer spec — candidate for controlled lower-TM trial to boost Ring Frame speed & save power.`
+        : (surplus >= 0 ? `Meets Buyer CSP (+${surplus}). Keep current TM.` : `Below Buyer CSP by ${Math.abs(surplus)} — increase TM or upgrade cotton mix!`);
+      document.getElementById("buyer-margin-out").innerHTML =
+        `<strong>Power Cost/kg:</strong> ₹${powerCostPerKg.toFixed(2)}/kg (${latestDayUkg.toFixed(2)} kWh/kg × ₹${rate}) · ` +
+        `<strong>Net Margin:</strong> <span style="font-size:17px;">₹${margin.toFixed(2)}/kg</span><br>` +
+        `<strong>Twist &amp; Quality Decision:</strong> ${twistMsg}`;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          activeStageIdx,
+          dayLogs,
+          empRoster,
+          whLot: document.getElementById("wh-lot").value,
+          whDt: document.getElementById("wh-dt").value,
+          whBay: document.getElementById("wh-bay").value,
+          whVeh: document.getElementById("wh-veh").value,
+          mixName: document.getElementById("mix-name").value,
+          mixSpan: document.getElementById("mix-span").value,
+          mixStr: document.getElementById("mix-str").value,
+          mixMic: document.getElementById("mix-mic").value,
+          mixSfc: document.getElementById("mix-sfc").value,
+          mixMoist: document.getElementById("mix-moist").value,
+          mixTarget: document.getElementById("mix-target").value
+        }));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const s = JSON.parse(raw);
+        if (typeof s.activeStageIdx === "number") activeStageIdx = s.activeStageIdx;
+        if (Array.isArray(s.dayLogs)) dayLogs = s.dayLogs;
+        if (Array.isArray(s.empRoster)) empRoster = s.empRoster;
+        if (s.whLot) document.getElementById("wh-lot").value = s.whLot;
+        if (s.whDt) document.getElementById("wh-dt").value = s.whDt;
+        if (s.whBay) document.getElementById("wh-bay").value = s.whBay;
+        if (s.whVeh) document.getElementById("wh-veh").value = s.whVeh;
+        if (s.mixName) document.getElementById("mix-name").value = s.mixName;
+        if (s.mixSpan) document.getElementById("mix-span").value = s.mixSpan;
+        if (s.mixStr) document.getElementById("mix-str").value = s.mixStr;
+        if (s.mixMic) document.getElementById("mix-mic").value = s.mixMic;
+        if (s.mixSfc) document.getElementById("mix-sfc").value = s.mixSfc;
+        if (s.mixMoist) document.getElementById("mix-moist").value = s.mixMoist;
+        if (s.mixTarget) document.getElementById("mix-target").value = s.mixTarget;
+      } catch (e) {}
+    }
+
+    const DEFAULT_EMPLOYEES = [
+      { name: "EMP-101 · Murugan", dept: "Blowroom & Carding", role: "Senior Operator", type: "Full-Time", machine: "Blowroom #1", shift: "Shift A · 06:00–14:00" },
+      { name: "EMP-102 · Senthil", dept: "Blowroom & Carding", role: "Machine Operator", type: "Full-Time", machine: "Carding #01–06", shift: "Shift A · 06:00–14:00" },
+      { name: "EMP-103 · Karthik", dept: "Draw Frame & Comber", role: "Machine Operator", type: "Full-Time", machine: "Breaker Draw Frame", shift: "Shift A · 06:00–14:00" },
+      { name: "EMP-104 · Anitha", dept: "Draw Frame & Comber", role: "Senior Operator", type: "Full-Time", machine: "Lap & Comber #01–04", shift: "Shift B · 14:00–22:00" },
+      { name: "EMP-105 · Vignesh", dept: "Simplex", role: "Machine Operator", type: "Full-Time", machine: "Simplex #01–02", shift: "Shift B · 14:00–22:00" },
+      { name: "EMP-106 · Priya", dept: "Ring Frame Compact", role: "Senior Operator", type: "Full-Time", machine: "Ring Frame #04–08", shift: "Shift C · 22:00–06:00" },
+      { name: "EMP-107 · Mani", dept: "Ring Frame Compact", role: "Helper / Doffer", type: "Training", machine: "Ring Frame #04–08", shift: "Shift C · 22:00–06:00" },
+      { name: "EMP-108 · Deepa", dept: "Autoconer & Winding", role: "Machine Operator", type: "Full-Time", machine: "Autoconer #02", shift: "Shift C · 22:00–06:00" },
+      { name: "EMP-109 · Prakash", dept: "Draw Frame & Comber", role: "Trainee / Apprentice", type: "Training", machine: "Finisher Draw Frame", shift: "Shift B · 14:00–22:00" },
+      { name: "EMP-110 · Rajesh", dept: "Maintenance / Electrical", role: "Shift Supervisor", type: "Full-Time", machine: "Ring Frame #04–08", shift: "General · 09:00–18:00" }
+    ];
+
+    let empRoster = DEFAULT_EMPLOYEES.map(x => ({ ...x }));
+    let curEmpFilter = "ALL";
+
+    function setEmpFilter(f, btn) {
+      curEmpFilter = f;
+      document.querySelectorAll("#step-4 .filter-row .pill-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderEmployees();
+      renderLiveFloorBoard();
+    }
+
+    function addEmployee() {
+      empRoster.unshift({
+        name: (document.getElementById("emp-name").value || "New Employee").trim(),
+        dept: document.getElementById("emp-dept").value,
+        role: document.getElementById("emp-role").value,
+        type: document.getElementById("emp-type").value,
+        machine: document.getElementById("emp-machine").value,
+        shift: document.getElementById("emp-shift").value
+      });
+      saveState();
+      renderEmployees();
+      renderLiveFloorBoard();
+    }
+
+    function deleteEmployee(idx) {
+      empRoster.splice(idx, 1);
+      saveState();
+      renderEmployees();
+      renderLiveFloorBoard();
+    }
+
+    function resetEmployees() {
+      empRoster = DEFAULT_EMPLOYEES.map(x => ({ ...x }));
+      saveState();
+      renderEmployees();
+      renderLiveFloorBoard();
+    }
+
+    function assignEmployeeToLog(idx) {
+      const e = empRoster[idx];
+      if (!e) return;
+      document.getElementById("log-machine").value = e.machine;
+      prefillMachineDefaults();
+      const shortName = e.name.includes("·") ? e.name.split("·")[1].trim() : e.name;
+      const shiftTag = e.shift.split("·")[0].trim();
+      document.getElementById("log-worker").value = `${shortName} (${shiftTag} · ${e.type})`;
+      document.getElementById("log-machine").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function renderEmployees() {
+      const ftCount = empRoster.filter(e => e.type === "Full-Time").length;
+      const trCount = empRoster.filter(e => e.type === "Training").length;
+      document.getElementById("emp-summary").textContent = `${ftCount} Full-Time · ${trCount} Training`;
+
+      const filtered = empRoster.map((e, idx) => ({ ...e, _idx: idx })).filter(e => {
+        if (curEmpFilter === "ALL") return true;
+        if (curEmpFilter === "Full-Time" || curEmpFilter === "Training") return e.type === curEmpFilter;
+        return e.shift.startsWith(curEmpFilter);
+      });
+
+      document.getElementById("emp-rows").innerHTML = filtered.map(e => {
+        const badge = e.type === "Full-Time"
+          ? `<span class="stage-pill sp-done">Full-Time</span>`
+          : `<span class="stage-pill" style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;">Training</span>`;
+        return `
+          <tr>
+            <td data-label="Employee"><strong>${e.name}</strong></td>
+            <td data-label="Dept &amp; Role">${e.dept}<br><small style="color:var(--muted);">${e.role}</small></td>
+            <td data-label="Type">${badge}</td>
+            <td data-label="Machine"><strong>${e.machine}</strong></td>
+            <td data-label="Shift &amp; Time">${e.shift}</td>
+            <td data-label="Actions">
+              <button class="btn-reset" style="padding:5px 9px;font-size:12px;margin-right:4px;" onclick="assignEmployeeToLog(${e._idx})">Assign</button>
+              <button class="btn-reset" style="padding:5px 9px;font-size:12px;" onclick="deleteEmployee(${e._idx})">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="6" style="color:var(--muted);">No matching employees.</td></tr>`;
+    }
+
+    loadState();
+    syncMixToTracker();
+    renderMachineLogs();
+    renderEmployees();
+    renderLiveFloorBoard();
+    calcBuyerMargin();
+  </script>
+</body>
+</html>
